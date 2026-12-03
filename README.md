@@ -2,14 +2,16 @@
 
 Project Connect is a web platform where companies post assignments for students and review the students who apply. Companies manage their profile, publish assignments and accept or reject applicants from one dashboard.
 
-**Live demo:** _coming soon_
+**Live demo:** https://jairmodiwirijo.github.io/project-connect/
 
 | Demo login | |
 |---|---|
 | Email | `test@example.com` |
 | Password | `password` |
 
-The demo logs you in as the sample company *Acme Robotics*. Feel free to click around: the demo data is sample data.
+The demo logs you in as the sample company *Acme Robotics*. Feel free to click around: everything works, and your changes are saved only in your own browser. The **Reset** button in the corner restores the sample data.
+
+> The live demo is a static version of the site (no server or database), built from the real Blade views with `php tools/build-static-demo.php`. A small script, `tools/static-demo/demo.js`, takes the place of the Laravel back end in the browser.
 
 ## Features
 
