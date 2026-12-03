@@ -225,17 +225,24 @@ Route::get('/api/get-applicants', function (Request $request) {
     try {
         $assignment_id = $request->query('assignment_id');
 
-        // Applicants can be linked through the legacy `student` table
-        // (student_id) or directly to `users` (user_id).
+        // Applicants are linked to `users` (user_id). Databases imported from
+        // the older SQL schema may instead link them to `student` (student_id).
+        $legacy = \Illuminate\Support\Facades\Schema::hasTable('student')
+            && \Illuminate\Support\Facades\Schema::hasColumn('application', 'student_id');
+
         $applicants = DB::table('application as ap')
-            ->leftJoin('student as s', 's.id', '=', 'ap.student_id')
             ->leftJoin('users as u', 'u.id', '=', 'ap.user_id')
+            ->when($legacy, fn ($q) => $q->leftJoin('student as s', 's.id', '=', 'ap.student_id'))
             ->select(
                 'ap.id',
                 'ap.motivation',
                 'ap.status',
-                DB::raw('COALESCE(ap.created_at, ap.applied_at) as date'),
-                DB::raw("COALESCE(s.name, u.name, '') as full_name")
+                $legacy
+                    ? DB::raw('COALESCE(ap.created_at, ap.applied_at) as date')
+                    : 'ap.created_at as date',
+                $legacy
+                    ? DB::raw("COALESCE(s.name, u.name, '') as full_name")
+                    : DB::raw("COALESCE(u.name, '') as full_name")
             )
             ->where('ap.assignment_id', $assignment_id)
             ->orderByDesc('date')
